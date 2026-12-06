@@ -13,7 +13,7 @@ inputs.bitdo-2c-re.url = "github:jgus-org/8bitdo-2c-re-flake";
 | `packages.default` (= `ghidra-tc32`)                                        | Ghidra with the Telink TC32 processor module, SLEIGH precompiled, registered through `NIX_GHIDRAHOME`.                                                                    |
 | `packages.fw-ctrl-v109`, `fw-ctrl-v106`, `fw-dongle-v103`, `fw-dongle-v100` | A vendor `.dat` exactly as 8BitDo serves it (ebitdo header intact). `v109`/`v103` are the current builds; `v106`/`v100` are the factory images, kept for version diffing. |
 | `packages.payload-<target>`                                                 | The same image minus its 28-byte ebitdo header — the bytes that land at flash address `0x6000`. This is what Ghidra loads and what the flasher writes.                    |
-| `packages.mod-battery-ctrl-v109`                                            | Controller payload with 0–100 battery level folded into spare button-word bits and the USB product name rebranded to **Ultima+e**.                                        |
+| `packages.mod-battery-ctrl-v109`                                            | Controller payload with battery level inserted into outgoing RF packet bits (stock inactivity detection preserved), plus **Ultima+e** branding.                                        |
 | `packages.mod-batt-l4r4-dongle-v103`                                        | Dongle payload that relays battery level into report byte 18 and L4/R4/Square into byte 19.                                                                               |
 | `packages.flash-2c`                                                         | The flasher, with python + pyusb + libusb wired in: `flash-2c --target ctrl                                                                                               | dongle | boot probe | flash | read | gen`. |
 | `packages.update-all`                                                       | `flash-2c` on autopilot: flashes every plugged-in `2dc8` device with the two mods above.                                                                                  |
@@ -28,6 +28,8 @@ nix build 'github:jgus-org/8bitdo-2c-re-flake#payload-ctrl-v109'
 nix run 'github:jgus-org/8bitdo-2c-re-flake#flash-2c' -- --target ctrl probe
 nix develop 'github:jgus-org/8bitdo-2c-re-flake'
 ```
+
+The controller relay uses the calculated battery level and changes only the outgoing RF packet, not the internal button state. See [source correction](findings/rf-battery-source.md) and [auto-sleep fix](findings/rf-battery-sleep.md). `nix build .#checks.x86_64-linux.rf-battery-ctrl` verifies the assembled output against the hardware-tested unbranded patch plus the existing brand transformation.
 
 ## NixOS module
 

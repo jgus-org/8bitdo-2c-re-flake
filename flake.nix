@@ -131,23 +131,22 @@
             };
             src = ./patches/batt-l4r4-dongle.s;
           };
-          # Controller: fold battery 0-100 into the spare button-word bits; rebrand Ultima+e.
+          # Controller: add battery to the completed RF packet, preserving the stock scanner; rebrand Ultima+e.
           "battery-ctrl-v109" = mkAsmMod "battery-ctrl-v109" payloads."ctrl-v109" {
             patches = [ ./patches/brand.py ];
             place = {
               ".shim" = {
                 addr = "0x18280";
-                old = lib.concatStrings (lib.replicate 40 "00");
+                old = lib.concatStrings (lib.replicate 64 "00");
               };
               ".tramp" = {
-                addr = "0xc8f0";
-                old = "11080450";
+                addr = "0xa350";
+                old = "f697a69c";
               };
             };
             src = ./patches/battery-ctrl.s;
             syms = {
-              battery = "0x842e04";
-              button_word = "0x84342c";
+              battery = "0x843415";
             };
           };
         };
@@ -280,6 +279,12 @@
           flash-template-dongle =
             mkTemplateCheck "dongle" payloads."dongle-v103"
               ./test/dongle-v103-flash.tmpl;
+          rf-battery-ctrl =
+            pkgs.runCommand "rf-battery-ctrl-v109-check" { nativeBuildInputs = [ pkgs.python3 ]; }
+              ''
+                python3 ${./test/rf-battery-ctrl.py} ${payloads."ctrl-v109"} ${mods."battery-ctrl-v109"} ${./patches/brand.py}
+                touch $out
+              '';
           formatting = orgFormatting.check;
         };
         devShells.default = pkgs.mkShell {

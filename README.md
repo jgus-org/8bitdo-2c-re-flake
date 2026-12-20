@@ -43,7 +43,6 @@ Packages, checks and the devshell are published for **x86_64-linux only**. The p
 
 ## Runtime assumptions
 
-- The flake pins its own nixpkgs (`nixos-unstable`). Its packages are built there, not against a consuming flake's package set.
 - `flash-2c` and `update-all` open the USB device directly, which needs root (or an equivalent grant on the device node). Controller in normal mode enumerates as `2dc8:310a`, an idle dongle as `2dc8:301c`, and the resident bootloader as `2dc8:3208` — entered by holding **L1+R1 while plugging in**.
 - The kernel patch is a `boot.kernelPatches` source patch against `drivers/input/joystick/xpad.c`: switching it on rebuilds the host kernel, and it is written against the xpad source of the kernel this flake was developed with.
 

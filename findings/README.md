@@ -5,6 +5,7 @@ Reverse-engineering results for the 8BitDo Ultimate 2C, produced from the symbol
 - **`FINDINGS.md`** — the authoritative synthesis. Every claim was independently re-traced (adversarial verify pass); refuted/downgraded claims are flagged. **Trust this over the raw dimension reports where they differ.**
 - **`analysis-{charging,btff,buttons,iap}.md`** — raw per-dimension finder reports. Some claims here were later refuted or downgraded during verification — read alongside the matching `verify-*.md` and `FINDINGS.md`.
 - **`verify-{charging,btff,buttons,iap}.md`** — adversarial verification verdicts (CONFIRMED / REFUTED / UNPROVEN per claim).
+- **`rf-battery-source.md`, `rf-battery-sleep.md`** — calculated battery source and packet-only relay preserving inactivity detection; validated on WUKONG controller v1.09.
 - **`register-map.md`, `regmap.tsv`** — Telink B80 peripheral register map (source-cited). `regmap.tsv` (`name<TAB>0xADDR`) is the input to `scripts/symbolicate.py`.
 - **`flashing-options.md`, `flash-angle-{1..4}.md`** — flashing-feasibility research (IAP protocol, bootloader/signing, SWS hardware, flash layout).
 
